@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StoreManager Pro - Gestion Dettes</title>
+
+    <style>
+
+        /* =========================
+           RESET
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #070c14;
+            color: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        button,
+        input,
+        select {
+            font-family: inherit;
+        }
+
+
+        /* =========================
+           CONTAINER PRINCIPAL
+        ========================= */
+
+        .container {
+            width: 98%;
+            max-width: 1800px;
+            margin: auto;
+            padding: 20px 0;
+        }
+
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 58px;
+            border: 1px solid #182536;
+            background: #080e18;
+            border-radius: 18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            font-size: 18px;
+        }
+
+        .menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu a {
+            text-decoration: none;
+            color: #8f9aac;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            padding: 9px 14px;
+            border-radius: 9px;
+
+            transition: 0.2s;
+        }
+
+        .menu a:hover {
+            color: white;
+            background: #111a28;
+        }
+
+        .menu a.active {
+            color: #18d8c0;
+            border: 1px solid #168f8b;
+            background: #092025;
+        }
+
+
+        /* =========================
+           STATISTIQUES
+        ========================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+
+            margin-bottom: 38px;
+        }
+
+        .stat-card {
+            min-height: 64px;
+
+            background: #111827;
+            border: 1px solid #1d2a3c;
+
+            border-radius: 18px;
+
+            padding: 14px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-card.red {
+            border-left: 3px solid #ff6268;
+        }
+
+        .stat-card.yellow {
+            border-left: 3px solid #f5c400;
+        }
+
+        .stat-card.green {
+            border-left: 3px solid #1dd4a7;
+        }
+
+        .stat-label {
+            color: #8792a5;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .stat-icon {
+            font-size: 19px;
+        }
+
+
+        /* =========================
+           SECTION DETTES
+        ========================= */
+
+        .debt-section {
+            background: #111827;
+            border: 1px solid #1d2a3c;
+
+            border-radius: 20px;
+
+            padding: 22px;
+
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            border-left: 3px solid #1bd9c2;
+            padding-left: 10px;
+
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .search {
+            width: 175px;
+
+            background: #161e2d;
+            border: 1px solid #243147;
+
+            color: white;
+
+            padding: 7px 10px;
+
+            border-radius: 8px;
+            outline: none;
+
+            font-size: 10px;
+        }
+
+        .search:focus {
+            border-color: #16c9ba;
+        }
+
+
+        /* =========================
+           TABLE
+        ========================= */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        thead {
+            background: transparent;
+        }
+
+        th {
+            text-align: left;
+
+            color: #8994a7;
+
+            font-size: 9px;
+            text-transform: uppercase;
+
+            padding: 10px 0;
+
+            border-bottom: 1px solid #202c3d;
+        }
+
+        td {
+            padding: 11px 0;
+
+            font-size: 10px;
+
+            border-bottom: 1px solid #1a2535;
+
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #151e2d;
+        }
+
+
+        /* =========================
+           INFORMATIONS CLIENT
+        ========================= */
+
+        .dette-id {
+            font-weight: bold;
+            color: #aab4c5;
+        }
+
+        .commande-id {
+            display: block;
+
+            color: #6f7b8f;
+
+            font-size: 8px;
+
+            margin-top: 3px;
+        }
+
+        .client-name {
+            font-weight: bold;
+            color: #f3f5f8;
+        }
+
+        .telephone {
+            display: block;
+
+            color: #7d889b;
+
+            font-size: 8px;
+
+            margin-top: 3px;
+        }
+
+
+        /* =========================
+           MONTANTS
+        ========================= */
+
+        .montant {
+            font-weight: bold;
+        }
+
+        .paye {
+            color: #1dd4a7;
+            font-weight: bold;
+        }
+
+        .reste {
+            color: #ff666c;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           STATUT
+        ========================= */
+
+        .statut {
+            font-size: 9px;
+            font-weight: bold;
+            color: #dce1e8;
+        }
+
+        .statut.soldé {
+            color: #1dd4a7;
+        }
+
+
+        /* =========================
+           BOUTONS
+        ========================= */
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+
+            padding: 7px 10px;
+
+            border-radius: 7px;
+
+            font-size: 9px;
+            font-weight: bold;
+
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-articles {
+            background: #182232;
+            color: white;
+            border: 1px solid #243247;
+        }
+
+        .btn-paiements {
+            background: #0e2027;
+            color: #17d5c3;
+            border: 1px solid #167b80;
+        }
+
+        .btn-rembourser {
+            background: #171d27;
+            color: #f5c400;
+            border: 1px solid #a98200;
+        }
+
+        .btn-rembourser:hover {
+            background: #332c09;
+        }
+
+
+        /* =========================
+           PANNEAU PAIEMENTS
+        ========================= */
+
+        .details-row td {
+            padding: 0;
+            border-bottom: 1px solid #202b3c;
+        }
+
+        .payments-box {
+            background: #141c2a;
+
+            margin: 0 0 10px 0;
+            padding: 15px;
+
+            border-radius: 14px;
+        }
+
+        .payments-title {
+            color: #13d4c2;
+            font-size: 10px;
+            font-weight: bold;
+
+            margin-bottom: 12px;
+        }
+
+        .payment-table {
+            width: 100%;
+            min-width: auto;
+        }
+
+        .payment-table th {
+            font-size: 8px;
+        }
+
+        .payment-table td {
+            padding: 8px 0;
+            font-size: 9px;
+        }
+
+
+        /* =========================
+           FORMULAIRE REMBOURSEMENT
+        ========================= */
+
+        .remboursement-box {
+            width: 675px;
+            max-width: 100%;
+
+            background: #0b121d;
+
+            border: 1px solid #1d3445;
+
+            border-radius: 12px;
+
+            padding: 15px;
+
+            margin: 0 0 15px 0;
+
+            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+        }
+
+        .remb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #243143;
+        }
+
+        .remb-title {
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .remb-title span {
+            color: #15d6c1;
+        }
+
+        .reste-badge {
+            background: #331b23;
+            border: 1px solid #69303a;
+
+            color: #ff626d;
+
+            font-size: 8px;
+            font-weight: bold;
+
+            padding: 6px 10px;
+
+            border-radius: 15px;
+        }
+
+        .raccourcis {
+            margin-top: 12px;
+        }
+
+        .raccourcis-title {
+            color: #8290a5;
+            font-size: 8px;
+            font-weight: bold;
+
+            margin-bottom: 7px;
+        }
+
+        .quick-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .quick-btn {
+            border: none;
+            cursor: pointer;
+
+            background: #172130;
+            color: #f0f3f6;
+
+            border: 1px solid #243247;
+
+            border-radius: 6px;
+
+            padding: 5px 9px;
+
+            font-size: 8px;
+            font-weight: bold;
+        }
+
+        .quick-btn:hover {
+            border-color: #1bcbbd;
+        }
+
+        .quick-btn.active {
+            background: #0e3c3b;
+            color: #1ce0c7;
+            border-color: #1ce0c7;
+        }
+
+
+        /* =========================
+           FORM INPUTS
+        ========================= */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+
+            gap: 12px;
+
+            margin-top: 12px;
+        }
+
+        .form-group label {
+            display: block;
+
+            color: #8995a8;
+
+            font-size: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+
+            height: 34px;
+
+            background: #0a111b;
+
+            border: 1px solid #1d3042;
+
+            border-radius: 8px;
+
+            color: white;
+
+            padding: 0 10px;
+
+            outline: none;
+
+            font-size: 10px;
+        }
+
+        .form-control:focus {
+            border-color: #17cbbd;
+        }
+
+        .save-btn {
+            height: 34px;
+
+            align-self: end;
+
+            border: none;
+            border-radius: 8px;
+
+            background: #17c997;
+
+            color: white;
+
+            padding: 0 17px;
+
+            font-size: 9px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .save-btn:hover {
+            background: #14b789;
+        }
+
+
+        /* =========================
+           MESSAGE
+        ========================= */
+
+        .message {
+            position: fixed;
+
+            right: 20px;
+            bottom: 20px;
+
+            background: #172131;
+
+            border: 1px solid #26364a;
+
+            padding: 12px 18px;
+
+            border-radius: 10px;
+
+            color: white;
+
+            font-size: 11px;
+
+            opacity: 0;
+            transform: translateY(20px);
+
+            pointer-events: none;
+
+            transition: 0.3s;
+
+            z-index: 1000;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            .navbar {
+                height: auto;
+                padding: 12px;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .search {
+                width: 100%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .save-btn {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- =========================
+         NAVIGATION
+    ========================= -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            <span class="logo-icon">📦</span>
+            <span>StoreManager Pro</span>
+        </div>
+
+        <div class="menu">
+
+            <a href="#">Tableau de Bord</a>
+
+            <a href="#">Ventes / POS</a>
+
+            <a href="#" class="active">
+                Gestion Dettes
+            </a>
+
+            <a href="#">
+                Approvisionnements
+            </a>
+
+            <a href="#">
+                Produits & Tiers
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================
+         STATISTIQUES
+    ========================= -->
+
+    <section class="stats">
+
+        <div class="stat-card red">
+
+            <div>
+                <div class="stat-label">
+                    Créances actives
+                </div>
+
+                <div class="stat-value" id="totalCreances">
+                    99 000 F
+                </div>
+            </div>
+
+            <div class="stat-icon">
+                💸
+            </div>
+
+        </div>
+
+
+        <div class="stat-card yellow">
+
+            <div>
+
+                <div class="stat-label">
+                    Clients débiteurs
+                </div>
+
+                <div class="stat-value" id="clientsDebiteurs">
+                    3 clients
+                </div>
+
+            </div>
+
+            <div class="stat-icon">
+                👥
+            </div>
+
+        </div>
+
+
+        <div class="stat-card green">
+
+            <div>
+
+                <div class="stat-label">
+                    Total recouvrements
+                </div>
+
+                <div class="stat-value" id="totalRecouvrements">
+                    34 000 F
+                </div>
+
+            </div>
+
+            <div class="stat-icon">
+                📈
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         DETTES
+    ========================= -->
+
+    <section class="debt-section">
+
+
+        <div class="section-header">
+
+            <h2 class="section-title">
+                Registre des Dettes Actives
+            </h2>
+
+            <input
+                type="text"
+                id="recherche"
+                class="search"
+                placeholder="Rechercher un client..."
+            >
+
+        </div>
+
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID DETTE</th>
+
+                        <th>DATE CRÉATION</th>
+
+                        <th>CLIENT</th>
+
+                        <th>MONTANT INITIAL</th>
+
+                        <th>MONTANT PAYÉ</th>
+
+                        <th>RESTE DÛ</th>
+
+                        <th>STATUT</th>
+
+                        <th>ACTIONS</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="listeDettes">
+
+
+                    <!-- DETTE 1 -->
+
+                    <tr
+                        class="dette"
+                        data-client="Maimouna Diallo"
+                        data-dette="1"
+                        data-montant="15000"
+                        data-paye="0"
+                    >
+
+                        <td>
+
+                            <span class="dette-id">
+                                #DT-3
+                            </span>
+
+                            <span class="commande-id">
+                                #CMD-4
+                            </span>
+
+                        </td>
+
+
+                        <td>
+                            07 Aug 2026 23:48
+                        </td>
+
+
+                        <td>
+
+                            <span class="client-name">
+                                Maimouna Diallo
+                            </span>
+
+                            <span class="telephone">
+                                Tél: 701122334
+                            </span>
+
+                        </td>
+
+
+                        <td class="montant">
+                            15 000 F
+                        </td>
+
+
+                        <td class="paye montant-paye">
+                            0 F
+                        </td>
+
+
+                        <td class="reste montant-reste">
+                            15 000 F
+                        </td>
+
+
+                        <td class="statut">
+                            NON SOLDÉE
+                        </td>
+
+
+                        <td>
+
+                            <div class="actions">
+
+                                <button
+                                    class="btn btn-articles"
+                                    onclick="afficherArticles(this)"
+                                >
+                                    Articles
+                                </button>
+
+                                <button
+                                    class="btn btn-paiements"
+                                    onclick="afficherPaiements(this)"
+                                >
+                                    💳 Paiements
+                                </button>
+
+                                <button
+                                    class="btn btn-rembourser"
+                                    onclick="afficherRemboursement(this)"
+                                >
+                                    Rembourser
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    <!-- DETTE 2 -->
+
+                    <tr
+                        class="dette"
+                        data-client="Moussa Sarr"
+                        data-dette="2"
+                        data-montant="74000"
+                        data-paye="24000"
+                    >
+
+                        <td>
+
+                            <span class="dette-id">
+                                #DT-2
+                            </span>
+
+                            <span class="commande-id">
+                                #CMD-3
+                            </span>
+
+                        </td>
+
+
+                        <td>
+                            07 Aug 2026 22:48
+                        </td>
+
+
+                        <td>
+
+                            <span class="client-name">
+                                Moussa Sarr
+                            </span>
+
+                            <span class="telephone">
+                                Tél: 769876543
+                            </span>
+
+                        </td>
+
+
+                        <td class="montant">
+                            74 000 F
+                        </td>
+
+
+                        <td class="paye montant-paye">
+                            24 000 F
+                        </td>
+
+
+                        <td class="reste montant-reste">
+                            50 000 F
+                        </td>
+
+
+                        <td class="statut">
+                            NON SOLDÉE
+                        </td>
+
+
+                        <td>
+
+                            <div class="actions">
+
+                                <button
+                                    class="btn btn-articles"
+                                    onclick="afficherArticles(this)"
+                                >
+                                    Articles
+                                </button>
+
+                                <button
+                                    class="btn btn-paiements"
+                                    onclick="afficherPaiements(this)"
+                                >
+                                    💳 Paiements
+                                </button>
+
+                                <button
+                                    class="btn btn-rembourser"
+                                    onclick="afficherRemboursement(this)"
+                                >
+                                    Rembourser
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    <!-- DETTE 3 -->
+
+                    <tr
+                        class="dette"
+                        data-client="Fama Diouf"
+                        data-dette="3"
+                        data-montant="44000"
+                        data-paye="10000"
+                    >
+
+                        <td>
+
+                            <span class="dette-id">
+                                #DT-1
+                            </span>
+
+                            <span class="commande-id">
+                                #CMD-2
+                            </span>
+
+                        </td>
+
+
+                        <td>
+                            07 Aug 2026 21:48
+                        </td>
+
+
+                        <td>
+
+                            <span class="client-name">
+                                Fama Diouf
+                            </span>
+
+                            <span class="telephone">
+                                Tél: 781234567
+                            </span>
+
+                        </td>
+
+
+                        <td class="montant">
+                            44 000 F
+                        </td>
+
+
+                        <td class="paye montant-paye">
+                            10 000 F
+                        </td>
+
+
+                        <td class="reste montant-reste">
+                            34 000 F
+                        </td>
+
+
+                        <td class="statut">
+                            NON SOLDÉE
+                        </td>
+
+
+                        <td>
+
+                            <div class="actions">
+
+                                <button
+                                    class="btn btn-articles"
+                                    onclick="afficherArticles(this)"
+                                >
+                                    Articles
+                                </button>
+
+                                <button
+                                    class="btn btn-paiements"
+                                    onclick="afficherPaiements(this)"
+                                >
+                                    💳 Paiements
+                                </button>
+
+                                <button
+                                    class="btn btn-rembourser"
+                                    onclick="afficherRemboursement(this)"
+                                >
+                                    Rembourser
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =========================
+     MESSAGE
+========================= -->
+
+<div id="message" class="message">
+    Remboursement enregistré avec succès.
+</div>
+
+
+<script>
+
+    /* ==================================================
+       FORMATAGE DES NOMBRES
+    ================================================== */
+
+    function formaterMontant(nombre) {
+
+        return new Intl.NumberFormat('fr-FR').format(nombre) + " F";
+
+    }
+
+
+    /* ==================================================
+       AFFICHER MESSAGE
+    ================================================== */
+
+    function afficherMessage(texte) {
+
+        const message = document.getElementById("message");
+
+        message.textContent = texte;
+
+        message.classList.add("show");
+
+        setTimeout(function () {
+
+            message.classList.remove("show");
+
+        }, 2500);
+
+    }
+
+
+    /* ==================================================
+       ARTICLES
+    ================================================== */
+
+    function afficherArticles(bouton) {
+
+        const ligne = bouton.closest(".dette");
+
+        const client =
+            ligne.querySelector(".client-name").textContent.trim();
+
+        afficherMessage(
+            "Articles de " + client
+        );
+
+    }
+
+
+    /* ==================================================
+       PAIEMENTS
+    ================================================== */
+
+    function afficherPaiements(bouton) {
+
+        const ligne = bouton.closest(".dette");
+
+        // Si le détail existe déjà, on le supprime
+        const suivant = ligne.nextElementSibling;
+
+        if (
+            suivant &&
+            suivant.classList.contains("details-row")
+        ) {
+
+            suivant.remove();
+
+            return;
+        }
+
+
+        const paiementRow =
+            document.createElement("tr");
+
+        paiementRow.className =
+            "details-row";
+
+
+        paiementRow.innerHTML = `
+
+            <td colspan="8">
+
+                <div class="payments-box">
+
+                    <div class="payments-title">
+                        Paiements enregistrés :
+                    </div>
+
+                    <table class="payment-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>DATE</th>
+
+                                <th>VERSEMENT</th>
+
+                                <th>MODE</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+
+                                <td>
+                                    2026-08-07 22:48:53
+                                </td>
+
+                                <td class="paye">
+                                    24 000 F
+                                </td>
+
+                                <td>
+                                    Wave
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </td>
+
+        `;
+
+
+        ligne.after(paiementRow);
+
+    }
+
+
+    /* ==================================================
+       FORMULAIRE REMBOURSEMENT
+    ================================================== */
+
+    function afficherRemboursement(bouton) {
+
+        const ligne = bouton.closest(".dette");
+
+        // Supprimer un ancien formulaire
+        const suivant = ligne.nextElementSibling;
+
+        if (
+            suivant &&
+            suivant.classList.contains("remboursement-row")
+        ) {
+
+            suivant.remove();
+
+            return;
+        }
+
+
+        // Récupération des informations
+        const client =
+            ligne.querySelector(".client-name")
+                .textContent.trim();
+
+        const reste =
+            parseInt(
+                ligne
+                .getAttribute("data-montant")
+            )
+            -
+            parseInt(
+                ligne
+                .getAttribute("data-paye")
+            );
+
+
+        const remboursementRow =
+            document.createElement("tr");
+
+        remboursementRow.className =
+            "remboursement-row";
+
+
+        remboursementRow.innerHTML = `
+
+            <td colspan="8">
+
+                <div class="remboursement-box">
+
+                    <div class="remb-header">
+
+                        <div class="remb-title">
+
+                            💳 Nouveau Remboursement —
+
+                            <span>
+                                ${client}
+                            </span>
+
+                        </div>
+
+                        <div class="reste-badge">
+
+                            Reste dû :
+                            ${formaterMontant(reste)}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="raccourcis">
+
+                        <div class="raccourcis-title">
+
+                            RACCOURCIS :
+
+                        </div>
+
+
+                        <div class="quick-buttons">
+
+                            <button
+                                class="quick-btn"
+                                onclick="remboursementTotal(this, ${reste})"
+                            >
+
+                                Tout solder
+                                (${formaterMontant(reste)})
+
+                            </button>
+
+
+                            <button
+                                class="quick-btn"
+                                onclick="remboursementMoitie(this, ${reste})"
+                            >
+
+                                50%
+                                (${formaterMontant(
+                                    Math.floor(reste / 2)
+                                )})
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Montant du versement (FCFA)
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control montant-remboursement"
+                                value="${reste}"
+                                min="1"
+                                max="${reste}"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Canal de paiement
+                            </label>
+
+                            <select class="form-control">
+
+                                <option>
+                                    🟠 Orange Money
+                                </option>
+
+                                <option>
+                                    🔵 Wave
+                                </option>
+
+                                <option>
+                                    🟢 Free Money
+                                </option>
+
+                                <option>
+                                    💵 Espèces
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <button
+                            class="save-btn"
+                            onclick="enregistrerRemboursement(this, ${reste})"
+                        >
+
+                            ✓ ENREGISTRER LE REMBOURSEMENT
+
+                        </button>
+
+
+                    </div>
+
+                </div>
+
+            </td>
+
+        `;
+
+
+        ligne.after(remboursementRow);
+
+    }
+
+
+    /* ==================================================
+       TOUT SOLDER
+    ================================================== */
+
+    function remboursementTotal(
+        bouton,
+        montant
+    ) {
+
+        const formulaire =
+            bouton.closest(".remboursement-box");
+
+        const input =
+            formulaire.querySelector(
+                ".montant-remboursement"
+            );
+
+        input.value = montant;
+
+    }
+
+
+    /* ==================================================
+       50 %
+    ================================================== */
+
+    function remboursementMoitie(
+        bouton,
+        montant
+    ) {
+
+        const formulaire =
+            bouton.closest(".remboursement-box");
+
+        const input =
+            formulaire.querySelector(
+                ".montant-remboursement"
+            );
+
+        input.value =
+            Math.floor(montant / 2);
+
+    }
+
+
+    /* ==================================================
+       ENREGISTRER REMBOURSEMENT
+    ================================================== */
+
+    function enregistrerRemboursement(
+        bouton,
+        reste
+    ) {
+
+        const formulaire =
+            bouton.closest(".remboursement-box");
+
+        const input =
+            formulaire.querySelector(
+                ".montant-remboursement"
+            );
+
+        const montant =
+            parseInt(input.value);
+
+
+        /* Vérification */
+
+        if (
+            isNaN(montant) ||
+            montant <= 0
+        ) {
+
+            afficherMessage(
+                "Veuillez saisir un montant valide."
+            );
+
+            return;
+        }
+
+
+        if (montant > reste) {
+
+            afficherMessage(
+                "Le montant dépasse le reste dû."
+            );
+
+            return;
+        }
+
+
+        /* Récupération de la ligne */
+
+        const remboursementRow =
+            bouton.closest(".remboursement-row");
+
+        const ligne =
+            remboursementRow.previousElementSibling;
+
+
+        /* Anciennes valeurs */
+
+        let ancienPaye =
+            parseInt(
+                ligne.getAttribute("data-paye")
+            );
+
+        let montantInitial =
+            parseInt(
+                ligne.getAttribute("data-montant")
+            );
+
+
+        /* Calcul */
+
+        let nouveauPaye =
+            ancienPaye + montant;
+
+        let nouveauReste =
+            montantInitial - nouveauPaye;
+
+
+        /* Mise à jour HTML */
+
+        ligne.setAttribute(
+            "data-paye",
+            nouveauPaye
+        );
+
+
+        ligne.querySelector(
+            ".montant-paye"
+        ).textContent =
+            formaterMontant(nouveauPaye);
+
+
+        ligne.querySelector(
+            ".montant-reste"
+        ).textContent =
+            formaterMontant(nouveauReste);
+
+
+        /* Mise à jour statut */
+
+        const statut =
+            ligne.querySelector(".statut");
+
+
+        if (nouveauReste === 0) {
+
+            statut.textContent =
+                "SOLDÉE";
+
+            statut.classList.add("soldé");
+
+        } else {
+
+            statut.textContent =
+                "NON SOLDÉE";
+
+        }
+
+
+        /* Supprimer formulaire */
+
+        remboursementRow.remove();
+
+
+        /* Actualiser statistiques */
+
+        actualiserStatistiques();
+
+
+        /* Message */
+
+        afficherMessage(
+            "Remboursement de " +
+            formaterMontant(montant) +
+            " enregistré."
+        );
+
+    }
+
+
+    /* ==================================================
+       ACTUALISER STATISTIQUES
+    ================================================== */
+
+    function actualiserStatistiques() {
+
+        const dettes =
+            document.querySelectorAll(".dette");
+
+
+        let totalRestant = 0;
+
+        let totalPaye = 0;
+
+        let nombreDebiteurs = 0;
+
+
+        dettes.forEach(function (dette) {
+
+            const montant =
+                parseInt(
+                    dette.getAttribute("data-montant")
+                );
+
+            const paye =
+                parseInt(
+                    dette.getAttribute("data-paye")
+                );
+
+
+            const reste =
+                montant - paye;
+
+
+            totalRestant += reste;
+
+            totalPaye += paye;
+
+
+            if (reste > 0) {
+
+                nombreDebiteurs++;
+
+            }
+
+        });
+
+
+        document.getElementById(
+            "totalCreances"
+        ).textContent =
+            formaterMontant(totalRestant);
+
+
+        document.getElementById(
+            "clientsDebiteurs"
+        ).textContent =
+            nombreDebiteurs + " client" +
+            (nombreDebiteurs > 1 ? "s" : "");
+
+
+        document.getElementById(
+            "totalRecouvrements"
+        ).textContent =
+            formaterMontant(totalPaye);
+
+    }
+
+
+    /* ==================================================
+       RECHERCHE CLIENT
+    ================================================== */
+
+    document
+        .getElementById("recherche")
+        .addEventListener(
+            "input",
+            function () {
+
+                const recherche =
+                    this.value.toLowerCase();
+
+
+                const dettes =
+                    document.querySelectorAll(
+                        ".dette"
+                    );
+
+
+                dettes.forEach(function (dette) {
+
+                    const client =
+                        dette
+                        .getAttribute("data-client")
+                        .toLowerCase();
+
+
+                    if (
+                        client.includes(recherche)
+                    ) {
+
+                        dette.style.display = "";
+
+                    } else {
+
+                        dette.style.display = "none";
+
+                    }
+
+                });
+
+            }
+        );
+
+
+</script>
+
+</body>
+</html>
